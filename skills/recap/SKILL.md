@@ -21,14 +21,15 @@ it cannot trace to the conversation or the session file stays out.
 
 **In an iclaw project** (a `CLAUDE.md` with a `project:` field in the working folder):
 
-1. Read `## Threads` in the active session file (`_memory/sessions/`, the one whose status
-   is not `sealed`). It holds the breadcrumb and each thread with its status: active,
+1. Read `## Threads` in this conversation's own session file in `_memory/sessions/`. Other
+   unsealed files there belong to other conversations; read one only if the user asks about
+   that work. `## Threads` holds the breadcrumb and each thread with its status: active,
    resolved with a takeaway, or parked with where it stopped. This is the primary source,
    because it survives compaction and the scrollback does not.
 2. Use `## Work` in the same file for the numbers, decisions and file names behind each
    thread.
 3. **If `## Threads` is empty or behind the conversation,** say so in one line, bring it up
-   to date first (the Conduct rules already require it to be current), then recap from it.
+   to date first, then recap from it.
    Do not recap silently from the scrollback while the file says something else.
 4. Use the conversation itself only for the turns since the last update.
 
@@ -72,7 +73,7 @@ make sense to someone who did not read the conversation, including the user a we
 Keep it short: a session recap usually fits in 120–250 words. If more threads exist than
 fit, give the active and parked ones in full and list the resolved ones by name.
 
-<!-- iclaw:reader-rules sha=d0297cb46c86 -->
+<!-- iclaw:reader-rules sha=68e79867f92a -->
 ## Reader rules
 
 These apply to everything this skill writes for the user to read.
@@ -80,18 +81,20 @@ These apply to everything this skill writes for the user to read.
 - **Idea first, then the name.** Say what a thing does or means in plain words, then give
   its real term. Skip the explanation for a term already listed in the project's
   `_canon/vocab.md`.
-- **Plain wording, same claim.** Make the sentence easier, never the statement weaker,
-  stronger or broader. If plainer wording would lose precision, keep it plain and add a
+- **Plain wording, same claim.** Make the sentence easier without making the statement
+  weaker, stronger or broader. If plainer wording would lose precision, keep it plain and add a
   short caveat.
 - **Keep what carries weight.** Every number with its unit and comparison point, every
   threshold, every scoped condition ("for English only", "on this benchmark") and every
   warning survives. Cut explanation before you cut any of these.
-- **One technical term per sentence.** A sentence carrying two or more is split.
+- **Go easy on term density.** A sentence that introduces several new terms at once is
+  where a reader new to the field stops, so spread them out.
 - **Nothing the source does not say.** Your own inference is marked in the sentence
   itself ("this suggests", "I'd guess"). Where the source is unclear or silent, say so
   rather than filling the gap.
-- **Never from memory.** If the source cannot be read, say which part failed and ask for
-  another copy. A fluent summary of something not actually read is the worst outcome.
+- **Not from memory.** If the source cannot be read, say which part failed and ask for
+  another copy. A fluent summary of something not actually read looks normal, and the
+  user has no way to tell.
 <!-- /iclaw:reader-rules -->
 
 ## What recap does not do

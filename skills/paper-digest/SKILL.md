@@ -245,15 +245,15 @@ Write for that bright undergraduate. Concretely:
 1. Gloss any term outside a general undergraduate curriculum **at first use**, inline. Don't defer
    everything to the glossary — a reader who has to jump down and back loses the thread.
 2. Never use notation without naming every symbol.
-3. Keep sentences under ~25 words on average. Split any sentence carrying two or more technical
-   terms; that's where comprehension breaks.
+3. Keep sentences short where the material is dense. A sentence that introduces several new
+   terms at once is where comprehension breaks.
 4. Active voice with named actors: "the authors trained the network on 10,000 examples," not "the
    network was trained."
 5. Avoid *novel*, *leverage*, *utilize*, *state-of-the-art*, *significantly*, *robust* unless you
    immediately say against what and by how much. They feel informative and aren't.
 6. Never let a section become a re-listing of the paper's own headings.
 
-<!-- iclaw:reader-rules sha=d0297cb46c86 -->
+<!-- iclaw:reader-rules sha=68e79867f92a -->
 ## Reader rules
 
 These apply to everything this skill writes for the user to read.
@@ -261,18 +261,20 @@ These apply to everything this skill writes for the user to read.
 - **Idea first, then the name.** Say what a thing does or means in plain words, then give
   its real term. Skip the explanation for a term already listed in the project's
   `_canon/vocab.md`.
-- **Plain wording, same claim.** Make the sentence easier, never the statement weaker,
-  stronger or broader. If plainer wording would lose precision, keep it plain and add a
+- **Plain wording, same claim.** Make the sentence easier without making the statement
+  weaker, stronger or broader. If plainer wording would lose precision, keep it plain and add a
   short caveat.
 - **Keep what carries weight.** Every number with its unit and comparison point, every
   threshold, every scoped condition ("for English only", "on this benchmark") and every
   warning survives. Cut explanation before you cut any of these.
-- **One technical term per sentence.** A sentence carrying two or more is split.
+- **Go easy on term density.** A sentence that introduces several new terms at once is
+  where a reader new to the field stops, so spread them out.
 - **Nothing the source does not say.** Your own inference is marked in the sentence
   itself ("this suggests", "I'd guess"). Where the source is unclear or silent, say so
   rather than filling the gap.
-- **Never from memory.** If the source cannot be read, say which part failed and ask for
-  another copy. A fluent summary of something not actually read is the worst outcome.
+- **Not from memory.** If the source cannot be read, say which part failed and ask for
+  another copy. A fluent summary of something not actually read looks normal, and the
+  user has no way to tell.
 <!-- /iclaw:reader-rules -->
 
 ## The accuracy guardrail
@@ -327,9 +329,9 @@ on recall is not, no matter how well you think you know the paper.
      It prints the text if there's a text layer, and otherwise writes one PNG per page and lists
      them, in page order, for you to read. (Needs `pypdf`; scans also need `pillow`.)
 
-   Resist the urge to build your own extraction pipeline. Decoding a scanned PDF by hand costs
-   many minutes and a great deal of context, and on this paper it turned out to be entirely
-   unnecessary. Try the plain read, then the script, and only then improvise.
+   Building your own extraction pipeline is the last resort. Decoding a scanned PDF by hand
+   costs many minutes and a great deal of context, and the plain read or the script usually
+   makes it unnecessary.
 
    Then note page count, where your paper actually starts and ends, figures and tables.
 
@@ -339,18 +341,16 @@ on recall is not, no matter how well you think you know the paper.
    a fluent, accurate, fully-verified digest of the wrong paper. Nothing downstream catches it,
    because every number checks out against the document you actually read. The title is the only
    cheap place to catch this.
-2. **Read the abstract and intro anyway.** You won't summarize them, but they tell you what the
-   paper thinks it's doing, which is what you'll check the rest against.
-3. **Find the real sections.** Method, setup, results, discussion. Papers vary wildly in headings;
-   don't assume a standard layout.
-4. **Extract before drafting.** Pull a scratch list of claims, numbers, datasets, baselines,
-   metrics, and jargon terms straight from the text. Getting a number wrong is the worst failure
-   this skill can produce, and it happens when numbers are recalled during drafting rather than
-   copied during reading.
-5. **Draft** in section order.
-6. **Check before sending.** Is every number traceable to a specific place in the paper? Is every
-   glossary term actually used above? Does the Big Idea say something the abstract didn't? Would an
-   undergraduate stall anywhere?
+2. **Read the abstract and intro too.** You won't summarize them, but they say what the paper
+   thinks it is doing, which is what the rest gets checked against. Headings vary widely
+   between papers, so find the method, setup, results and discussion wherever they are.
+3. **Take numbers from the page.** Claims, numbers, datasets, baselines and metrics come
+   straight from the text as you read. A wrong number is the worst failure this skill can
+   produce, and it happens when a number is recalled while drafting instead of copied.
+
+The digest is done when every number traces to a specific place in the paper, every
+glossary term is used in the body, the Big Idea says something the abstract did not, and
+there is no passage where an undergraduate would stall.
 
 ## Situations worth handling well
 

@@ -3,7 +3,7 @@
 Project memory and governance protocol for Claude Code and Cowork.
 
 Three on-demand skills replace always-resident governance Markdown. The design
-premise: `CLAUDE.md` is the only file loaded on every prompt, so it stays ~45 lines
+premise: `CLAUDE.md` is the only file loaded on every prompt, so it stays short
 and states no protocol — it points at skills, which load only when invoked. An
 off-tangent question costs zero memory tokens.
 
@@ -23,14 +23,17 @@ off-tangent question costs zero memory tokens.
 The reading skills work with no project folder. Inside an iclaw project they also log the
 source as Consumed and add a `_canon/corpus.md` row.
 
-**Mode and language.** Every project's `CLAUDE.md` carries a `## Mode and language` block:
-sessions start agentic and in English; `>>L` / `>>A` switch between learning and agentic,
-`>>ko` / `>>en` (or any language code) switch language; learning-mode replies begin with
-`[learning]`; neither setting is ever recorded. The block is generated from
-`templates/modes/standard.md`, inlined (Cowork loads no ancestor `CLAUDE.md`), and stamped
-with a hash. `scripts/mode_block.sh sync <CLAUDE.md>` writes it, `check` verifies it, and
-`validate_project.sh` fails a missing, stale or hand-edited block. Design:
-`docs/specs/2026-09-07-session-modes-design.md`.
+**Each project owns its `CLAUDE.md`.** `templates/CLAUDE.md` is a starting shape. A
+project keeps the working-folder and memory pointers and the safety rules, and writes
+its own description, `## Reader` paragraph and project-only rules. There is no generated
+block and nothing is hash-checked in it. The session modes block (`>>L`, `>>ko`) was
+removed in 1.17.0: asking in plain words does the same job, and `>>` at the start of a
+chat line is rendered as a quote.
+
+**Concurrent conversations.** Several conversations can be open in one project. Each
+writes its log to its own session file only; reading any memory is allowed; shared files
+(`LONGTERM.md`, `STATE.md`, canon, the manifest) are edited a row at a time. See
+`iclaw:project-memory`, *One conversation, one session file*.
 
 **Shared reader rules.** `templates/reader-rules.md` is the single source for the rules every
 reading skill follows (idea before term, plain wording without changing the claim, keep
@@ -42,7 +45,7 @@ editing the template run `bash scripts/reader_rules.sh sync`; before a release,
 
 ```
 {nn}_{project_name}/
-├── CLAUDE.md              ~45 lines, project-owned
+├── CLAUDE.md              short, project-owned
 ├── _memory/
 │   ├── LONGTERM.md        curated big picture      ─┐ read every
 │   ├── STATE.md           handoff, rewritten       ─┘ session start (none for profile reference)
@@ -66,7 +69,7 @@ decides which sections `LONGTERM.md` carries and whether `STATE.md` exists.
 | `reference` | A finished course kept for review | LONGTERM only, with a material map |
 | `engineering`, `creative`, `none` | As named | STATE + LONGTERM |
 
-`STATE.md` is a handoff of 30 lines or fewer, rewritten at every seal. `LONGTERM.md`
+`STATE.md` is a short handoff, updated at every seal. `LONGTERM.md`
 holds what binds future work — decisions the user made, open [TBD] items, Do Not Repeat,
 constraints. Results go to `_canon/findings.md`, loaded on demand. There are no status
 markers: a decision is a row only once the user has made it. Rationale in
@@ -98,17 +101,20 @@ Exit 0 conforming; exit 1 with one `FAIL:` line per violation. Three severities:
 
 | | Meaning |
 |---|---|
-| `FAIL` | A defect you can and should fix. Sets exit 1 |
-| `NOTE` | A finding on a file the protocol forbids you to edit — sealed, or under `_memory/legacy/` — or an advisory. Report it verbatim; never act on it. Exit unaffected |
+| `FAIL` | Something the memory skills depend on is broken. Sets exit 1 |
+| `NOTE` | An advisory, or a finding on a file that must not be edited (sealed, or under `_memory/legacy/`). Report it; do not act on it. Exit unaffected |
 | `WARN` | A target exceeded, not a rule broken |
 
-Checks the profile and its required files, retired status markers in live memory and
-canon, the identity guard, `끝` sealing, filename/frontmatter agreement, unfilled
-placeholders, artifact naming, view stamps, the session-start read budget and the
-30-line STATE target, and four
-contract properties: `CLAUDE.md` is self-sufficient, the `canon:` declaration agrees
-with the filesystem, relative canon paths resolve against their own file, and every
-branch row marked `active` names a directory that exists.
+`FAIL` is kept for what the skills read or write by a fixed rule: the profile and its
+required memory files, the identity guard, `끝` sealing, the templates' own unfilled
+placeholders, retired status markers, a `CLAUDE.md` that defers to a parent, a `canon:`
+declaration that disagrees with the filesystem, canon paths that do not resolve, and an
+`active` branch row with no directory.
+
+Layout and naming are a project's own business and are `NOTE`s: a missing `input/` or
+`output/`, output file names that differ from the pattern (one line with a count, since
+existing files are never renamed), a view without its stamp, a session filename without
+a date. The session-start read budget stays a `WARN`.
 
 ## Rebuild a session index
 

@@ -13,22 +13,23 @@ That is the design, not an oversight.
 
 ## Scope resolution
 
-The harness loads the nearest `CLAUDE.md` walking up from the working directory.
-That file **is** the project declaration.
+The `CLAUDE.md` of the folder the session is rooted in is the project declaration.
+Its frontmatter carries `project:`, `memory_root:`, `canon:` and `profile:`. Cowork
+loads that file's body without the frontmatter, so read the frontmatter from disk.
 
 ```
-1. Take the deepest CLAUDE.md in context carrying a `project:` field.
-2. Resolve memory_root relative to THAT file's own directory — never the cwd.
-3. GUARD: _memory/LONGTERM.md frontmatter `project:` must equal
-   CLAUDE.md frontmatter `project:`.
+1. Read the frontmatter of the deepest CLAUDE.md at or above the working directory
+   that has a `project:` field.
+2. Resolve memory_root relative to that file's own directory, not the cwd.
+3. Guard: `project:` in _memory/LONGTERM.md must equal `project:` in CLAUDE.md.
        match    -> proceed
-       mismatch -> STOP. Write nothing. Report both values and wait.
-4. No CLAUDE.md carrying a `project:` field -> ask once which project this is,
-   then cache the answer for the rest of the session.
+       mismatch -> write nothing, report both values, and wait.
+4. No such CLAUDE.md -> ask once which project this is, and keep the answer for the
+   rest of the session.
 ```
 
-The guard exists so session notes can never land in the wrong project's memory. A
-memory folder must self-identify as belonging to the project claiming it.
+The guard exists so session notes cannot land in the wrong project's memory: a memory
+folder has to identify itself as belonging to the project claiming it.
 
 ## Routing
 
@@ -49,33 +50,56 @@ does not.
 Read the parent's `LONGTERM.md` at orientation **only if** the active scope's
 `LONGTERM.md` declares `inherits: ..`. Off by default.
 
+## One conversation, one session file
+
+Several conversations can be open in the same project at once: an exam session in one
+window, an assignment in another. Each of them owns exactly one session file, the one
+it created or the one the user told it to resume, and writes its log only there.
+
+- **Reading is open.** Any session file, sealed or not, in this project or another, may
+  be read when it helps the work.
+- **Writing is to your own file.** An unsealed file that this conversation did not
+  create belongs to another conversation that may still be running. Leave it as it is,
+  unless the user asks you to resume or seal that specific file.
+- **Shared files are edited a row at a time.** `LONGTERM.md`, `STATE.md`, `_canon/` and
+  `output/_manifest.md` are shared by every open conversation. Read the file again just
+  before changing it, and add or change only the lines that are yours, so another
+  conversation's edit from a minute ago survives.
+
+A project's `CLAUDE.md` may set a different rule for resuming (a notebook project that
+keeps one running session, for instance). Follow it there.
+
 ## ORIENT
 
 ```
-1. Resolve scope + run the identity guard.
-2. Read STATE.md and LONGTERM.md. Plus the parent's LONGTERM.md iff `inherits:`
-   is declared. Nothing else, ever — not session files, not _index.md, not _canon/.
-   A `profile: reference` project has no STATE.md: read LONGTERM.md only, skip
-   step 4, and take the STATE line of the report from LONGTERM's first paragraph.
-3. Look in sessions/ for a file whose status is not `sealed`:
-     found -> resume it. Append under a new `### {yyyy-mm-dd}` subheading in ## Work.
-     none  -> create sessions/{yyyy_mm_dd}_session[_n].md from templates/session.md.
-              n is 1 for the first file of that date and carries NO suffix;
-              the second is n: 2 as ..._session_2.md. Filename and n always agree.
-              The date is today's date. A session crossing midnight keeps its file.
-4. Set STATE.md `last_session:` to that filename, now. It names the newest session
-   file, which is what every reader assumes it means. Leave `updated:` alone --
-   that tracks the state content and is rewritten at seal.
-5. Report, at most six lines:
+1. Resolve scope and run the identity guard.
+2. Read STATE.md and LONGTERM.md, plus the parent's LONGTERM.md if `inherits:` is
+   declared. That is the whole session-start read: session files, _index.md and
+   _canon/ are read later, when the work calls for them.
+   A `profile: reference` project has no STATE.md: read LONGTERM.md only, and take
+   the STATE line of the report from LONGTERM's first paragraph.
+3. Session file:
+     the user asked to continue a named earlier session
+           -> resume that file. Append under a new `### {yyyy-mm-dd}` subheading
+              in ## Work.
+     otherwise
+           -> create sessions/{yyyy_mm_dd}_session[_n].md from templates/session.md.
+              The first file of a date has n: 1 and no suffix; the next free number
+              after that is n: 2 as ..._session_2.md, and so on. A session that
+              crosses midnight keeps its file.
+   Other unsealed files in sessions/ are not resumed. Name them in the report.
+4. Report in a few lines, in this shape:
 
    PROJECT  {nn}_{name}
    SCOPE    {active scope, or "flat"}
    MEMORY   STATE {date} · session {filename} ({new|resumed})
    STATE    {2-3 sentences from STATE.md}
-   OPEN     {open threads, or "none"}
+   STORES   {which of STATE, LONGTERM, vocab, corpus, findings this project keeps}
+   OPEN     {open threads, or "none"} · {other unsealed session files, if any}
    FLAGS    {none, or one clause per flag}
 
-6. Stop. Wait for direction.
+5. If the user's message already says what to work on, carry on with it. If it only
+   opened the session, wait for direction.
 ```
 
 **A flag names its cause and its count, never a bare token.** `view drift` alone is
@@ -135,9 +159,11 @@ a session feels finished.
                            (profile: reference has no STATE -- list them in ## Summary)
      rejected approach  -> LONGTERM.md ## Do Not Repeat
      settled term       -> _canon/vocab.md, if canon is enabled
-3. Rewrite STATE.md in full — current state in 2-4 sentences, open threads, blocked.
-   Drop threads that are done. Target 30 lines. Set `updated:`. (`last_session:` was
-   already set at ORIENT.) Skip for profile: reference.
+3. Update STATE.md. Read it again first: another conversation may have changed it.
+   Rewrite the current-state text and the threads this session worked on, drop the
+   ones that are done, and keep open threads this session did not touch. Keep it a
+   short handoff. Set `updated:` and set `last_session:` to this session's filename.
+   Skip for profile: reference.
 4. Update LONGTERM.md objective checkboxes where status changed.
 5. Set `status: sealed` in the session frontmatter.
 6. Append the seal marker 끝 as the final line. Nothing after it — no trailing
@@ -150,16 +176,17 @@ literature to `_canon/corpus.md`, rejected approaches to `## Do Not Repeat`, how
 instructions to an `output/` artifact. What remains is where the work stands and what
 comes next.
 
-**Do not hand-write `_index.md`.** It is a view whose every column comes out of session
-frontmatter, and it was previously appended by hand at seal — which is why nine session
-files across this workspace had produced five index rows. The script rebuilds it from
-the files. It is not tied to sealing; run it any time the view is wanted.
+**`_index.md` is generated, not written.** Every column comes from session frontmatter,
+and a hand-appended index drifts from the files. The script rebuilds it, and it can be
+run any time the view is wanted, not only at seal.
 
 ## Invariants
 
 - **Never seal on your own initiative.** Only on the user's explicit signal.
 - **Never modify a file that ends with 끝.** Sealed is permanent, for every agent,
   without exception. This includes files inherited from older protocol versions.
+- **Write the session log only to this conversation's own session file.** Another
+  unsealed file may belong to a conversation that is still running.
 - **Never record your own inference as a decision.** `## Durable Decisions` holds only
   what the user decided. No status markers anywhere — `[proposed]`, `[confirmed]` and
   their relatives were retired in 1.9.0; markers in sealed files are history.
@@ -182,7 +209,7 @@ the files. It is not tied to sealing; run it any time the view is wanted.
 |---|---|
 | No `_memory/` | Offer `iclaw:project-init` in migrate mode. Create nothing unasked |
 | `STATE.md` missing but sessions exist, and the profile is not `reference` | Rebuild a draft from the newest session's summary, set `reconstructed: true`, and ask the user to confirm it before relying on it |
-| Newest session file is unsealed | Resume it under a dated subheading. **Never auto-seal** |
+| Another session file is unsealed | Leave it. Name it in the ORIENT report. Resume or seal it only if the user asks for that file |
 | `protocol:` version mismatch | Report under FLAGS, name what structurally differs, proceed. **Never rewrite an old file to conform** — drift is recorded, not repaired |
 | Identity guard mismatch | **Stop. Write nothing.** Report both values |
 | `inherits:` target missing | Report it, continue without inheritance |
@@ -191,7 +218,9 @@ the files. It is not tied to sealing; run it any time the view is wanted.
 
 ## Validation
 
-After sealing, run the validator and report failures:
+After sealing, run the validator. Report any `FAIL` line and fix what this session
+caused. `NOTE` and `WARN` lines are advisories about the project's own conventions:
+mention one only when it concerns a file this session wrote.
 
 ```bash
 bash <plugin_dir>/scripts/validate_project.sh <project_dir>

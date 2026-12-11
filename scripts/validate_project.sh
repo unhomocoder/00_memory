@@ -2,10 +2,13 @@
 # Validate a directory against the iclaw v3 protocol.
 # Usage: validate_project.sh <project_dir>   -> exit 0 conforming, 1 otherwise
 #
-# FAIL  a defect you can and should fix. Sets exit 1.
-# NOTE  a finding on a file the protocol forbids you to edit (sealed, or under
-#       _memory/legacy/), or an advisory. Reported, never fixed, exit unaffected.
+# FAIL  something the memory skills depend on is broken. Sets exit 1.
+# NOTE  an advisory, or a finding on a file that must not be edited (sealed, or
+#       under _memory/legacy/). Reported once, never fixed, exit unaffected.
 # WARN  a target exceeded, not a rule broken.
+#
+# A project owns its CLAUDE.md and its own conventions. Only what the skills
+# read or write by a fixed rule is checked as FAIL; layout and naming are NOTEs.
 set -u
 D="${1:?usage: validate_project.sh <project_dir>}"
 fails=0
@@ -37,8 +40,8 @@ else
   [ -f "$D/_memory/STATE.md" ]   || fail "missing _memory/STATE.md"
 fi
 [ -d "$D/_memory/sessions" ]     || fail "missing _memory/sessions/"
-[ -d "$D/input" ]                || fail "missing input/"
-[ -d "$D/output" ]               || fail "missing output/"
+[ -d "$D/input" ]                || note "no input/ folder"
+[ -d "$D/output" ]               || note "no output/ folder"
 [ -d "$D/.memory" ]              && fail ".memory/ present - must be _memory/ (Obsidian ignores dot-dirs)"
 
 # --- identity guard ---------------------------------------------------------
@@ -60,12 +63,14 @@ done
 for s in "$D"/_memory/sessions/*.md; do
   [ -e "$s" ] || continue
   b=$(basename "$s" .md); n=$(fm "$s" n); st=$(fm "$s" status)
+  exp=""
   case "$b" in
-    *_session)    exp=1 ;;
-    *_session_*)  exp="${b##*_}" ;;
-    *)            fail "$b: filename must end _session or _session_<n>"; continue ;;
+    *_session)          exp=1 ;;
+    *_session_[0-9]*)   exp="${b##*_}" ;;
+    [0-9][0-9][0-9][0-9]_[0-9][0-9]_[0-9][0-9]_*) ;;   # dated, named for its work
+    *)                  note "$b: session filename does not start with a yyyy_mm_dd date" ;;
   esac
-  if [ "$n" != "$exp" ]; then
+  if [ -n "$exp" ] && [ "$n" != "$exp" ]; then
     # A sealed file is immutable. Report, never demand a fix.
     if [ "$st" = "sealed" ]; then note "$b: frontmatter n='$n' disagrees with filename (expected $exp)"
     else fail "$b: frontmatter n='$n' disagrees with filename (expected $exp)"; fi
@@ -87,6 +92,8 @@ done
 # agent writes, where braces are shell expansion, set notation, or the protocol
 # quoted back -- all indistinguishable from a placeholder by pattern, so the
 # region is excluded rather than the pattern narrowed.
+# Only the templates' own placeholders count. Any other braces are the project's text.
+PH='\{(project_name|nn|yyyy-mm-dd|yyyy_mm_dd|objective|thing|what|filename|path|slug|n|ext|One paragraph[^}]*|2-4 sentences[^}]*|Dated record[^}]*|Rules true here[^}]*|what it is|what changed and why)\}'
 scan() {
   case "$1" in
     "$D"/_memory/sessions/*) sed '/^## Work/,$d' "$1" ;;
@@ -97,9 +104,9 @@ for f in "$D/CLAUDE.md" "$D/_memory/LONGTERM.md" "$D/_memory/STATE.md" \
          "$D"/_memory/sessions/*.md "$D"/_canon/*.md; do
   [ -f "$f" ] || continue
   case "$f" in "$D"/_memory/legacy/*) continue ;; esac
-  hits=$(scan "$f" | grep -o '{[^}]\{1,90\}}' | head -3)
+  hits=$(scan "$f" | grep -oE "$PH" | head -3)
   [ -n "$hits" ] || continue
-  n=$(scan "$f" | grep -c '{[^}]\{1,90\}}')
+  n=$(scan "$f" | grep -cE "$PH")
   msg="${f#$D/}: $n unfilled placeholder(s), first: $(echo "$hits" | head -1)"
   # A sealed file is immutable. Report, never demand a fix.
   if [ "$(fm "$f" status)" = "sealed" ]; then note "$msg"; else fail "$msg"; fi
@@ -120,16 +127,20 @@ fi
 # --- generated views stamped ------------------------------------------------
 for v in "$D/_memory/_index.md" "$D/output/_manifest.md"; do
   [ -f "$v" ] || continue
-  grep -q '^generated: .* method: ' "$v" || fail "$(basename "$v"): missing 'generated: ... method: ...' stamp"
+  grep -q '^generated: .* method: ' "$v" || note "$(basename "$v"): no 'generated: ... method: ...' stamp"
 done
 
 # --- output artifact naming -------------------------------------------------
+# Advisory. Existing files are never renamed, so a per-file failure could not be
+# fixed; one line says how many differ and names the first.
+odd=0; first=""
 for f in "$D"/output/*/*; do
   [ -f "$f" ] || continue
   bn=$(basename "$f")
-  echo "$bn" | grep -Eq '^[0-9]{2}_[a-z0-9-]+_v[0-9]+(_draft|_final)?\.[A-Za-z0-9]+$' \
-    || fail "output/$(basename "$(dirname "$f")")/$bn: does not match {nn}_{slug}_v{n}[_status].{ext}"
+  echo "$bn" | grep -Eq '^[0-9]{2}_[A-Za-z0-9_-]+_v[0-9]+(_draft|_final)?\.[A-Za-z0-9]+$' && continue
+  odd=$((odd+1)); [ -n "$first" ] || first="output/$(basename "$(dirname "$f")")/$bn"
 done
+[ "$odd" -eq 0 ] || note "$odd output file(s) not named {nn}_{slug}_v{n}[_status].{ext}, first: $first"
 
 # --- contract: CLAUDE.md is self-sufficient ---------------------------------
 # A file that defers a rule to a parent works in Claude Code, which loads ancestor
@@ -137,15 +148,6 @@ done
 # has no ancestor to load.
 if [ -f "$D/CLAUDE.md" ] && grep -q '\.\./CLAUDE\.md' "$D/CLAUDE.md"; then
   fail "CLAUDE.md defers to a parent CLAUDE.md - it must state its own rules in full"
-fi
-
-# --- contract: the mode block is present and current ------------------------
-# Every project carries one inlined copy of templates/modes/<preset>.md, stamped
-# with its hash. Cowork loads no ancestor CLAUDE.md, so a block only in a parent
-# would never reach a session rooted here.
-if [ -f "$D/CLAUDE.md" ]; then
-  mb=$(bash "$(dirname "$0")/mode_block.sh" check "$D/CLAUDE.md")
-  case "$mb" in OK:*) ;; *) fail "${mb#FAIL: }" ;; esac
 fi
 
 # --- contract: canon declaration agrees with the filesystem -----------------
@@ -204,11 +206,5 @@ if [ -f "$D/_memory/LONGTERM.md" ]; then
   lines=$(cat "$D/_memory/LONGTERM.md" "$D/_memory/STATE.md" 2>/dev/null | wc -l)
   [ "$lines" -le 200 ] || echo "WARN: session-start read is $lines lines (target <=200)"
 fi
-if [ -f "$D/_memory/STATE.md" ]; then
-  # Frontmatter excluded: the target is the handoff text, not the header.
-  sl=$(awk '/^---$/ { c++; next } c >= 2' "$D/_memory/STATE.md" | wc -l)
-  [ "$sl" -le 30 ] || echo "WARN: STATE.md body is $sl lines (target <=30)"
-fi
-
 if [ "$fails" -eq 0 ]; then echo "OK: $D conforms to iclaw/1.0.0"; exit 0; fi
 echo "$fails failure(s)"; exit 1

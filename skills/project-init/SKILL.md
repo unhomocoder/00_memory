@@ -50,7 +50,16 @@ project that has none is `01` regardless of the parent's own number.
    | `creative` | Fiction, worldbuilding |
    | `none` | None of the above |
 
-Ask these together, in one message. This is scaffolding, not discovery.
+How much to ask depends on where the request comes from.
+
+- **Branching from a live session.** The conversation already holds the parent's goals,
+  vocabulary and the reason for the branch. Draft the answers yourself, including the
+  description and any rules for `## This project only`, and ask only for what the
+  conversation does not settle.
+- **A fresh conversation.** There is nothing to draw on, so ask the questions together,
+  in one message.
+
+Either way the confirmation gate below shows the user what will be written.
 
 ## Confirmation gate
 
@@ -81,10 +90,13 @@ In this order:
 Replace every `{placeholder}` — `{project_name}`, `{nn}`, `{yyyy-mm-dd}`. A file
 that still contains `{` after writing is a defect.
 
-The template's `CLAUDE.md` already carries the mode block (`## Mode and language`). After
-writing it, refresh the block from its source so it is current:
-`bash <plugin_dir>/scripts/mode_block.sh sync <project_dir>/CLAUDE.md`. Never edit the
-block by hand; the validator fails a block that differs from `templates/modes/`.
+The project owns its `CLAUDE.md`, and the template is a starting shape, not a contract.
+Write `## Reader` and `## This project only` for this project: a filing-only branch needs
+two sentences about the reader, a study project needs more, and a section with nothing
+to say is left out. Two things should hold in every project. The file stands on its own,
+because Cowork loads it without the parent's. And the body, not only the frontmatter,
+says what kind of project this is and which `_canon/` files it keeps, because Cowork
+does not load the frontmatter.
 
 Set `CLAUDE.md` frontmatter: `project`, `memory_root: ./_memory`, `canon` (`none`
 or `./_canon`), `profile`, `protocol: iclaw/1.0.0`.
@@ -194,8 +206,7 @@ bash <plugin_dir>/scripts/validate_project.sh <project_dir>
 
 Expected: `OK: <dir> conforms to iclaw/1.0.0`.
 
-**Fix every `FAIL` before telling the user the project is ready.** Report every `NOTE`
-verbatim and act on none — a `NOTE` names a file the protocol forbids you to edit, such
-as a sealed session log; there is no compliant fix and you must not attempt one. `WARN`
-is a target exceeded, not a rule broken: report it and continue. Do not report success
-on an unverified scaffold.
+Fix every `FAIL` before telling the user the project is ready: a `FAIL` means something
+the memory skills depend on is broken. `NOTE` and `WARN` lines are advisories. Mention
+them in one line and leave them alone; a `NOTE` may name a file that must not be edited,
+such as a sealed session log.

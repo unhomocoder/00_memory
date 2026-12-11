@@ -5,18 +5,19 @@ description: Name, version, and register files written to an iclaw project's out
 
 # Project Artifacts
 
-Every artifact you create in a project goes in `output/`. Writing a loose `.md`, `.csv`,
-`.html`, or script to the project root or into `input/` is a protocol violation.
+Every artifact you create in a project goes in `output/`. A loose `.md`, `.csv`, `.html`
+or script in the project root or in `input/` is a file nobody can place later: it has no
+date, no version and no manifest row.
 
 Two things are not artifacts and this skill does not govern them:
 
 - **`_memory/`** is written by `iclaw:project-memory`, which owns its format. A session
   log is not a loose file.
 - **A working folder this project's `CLAUDE.md` names, with the rule that governs it.**
-  `02_local_swarm` declares `src/` edited in place under git; a folder declared that way
-  is exempt from artifact naming and gets **no** `_manifest.md` row. The exemption must
-  be stated in `CLAUDE.md` — an undeclared folder is still a violation, and you may not
-  infer one from a directory's existence.
+  A project may declare, say, `src/` or `final_project/` as edited in place; a folder
+  declared that way is exempt from artifact naming and gets no `_manifest.md` row. The
+  exemption has to be stated in `CLAUDE.md`. A directory merely existing does not make
+  it one, so ask before treating an undeclared folder that way.
 
 ## Path
 

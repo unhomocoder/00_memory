@@ -104,6 +104,11 @@ or `./_canon`), `profile`, `protocol: iclaw/1.0.0`.
 **Do not create a session log.** That is `iclaw:project-memory`'s job, on the first
 real session.
 
+If the user already knows the project's usual lines of work (for a course: questions on
+lectures, assignments, exam study, a final project), list them in one sentence under
+`## This project only` so sessions name their files consistently. Leave it out otherwise;
+lines of work are created as the work appears.
+
 ## Seeding
 
 **Seed `LONGTERM.md` from the answers gathered above. Never leave an unfilled

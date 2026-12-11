@@ -9,11 +9,12 @@ protocol: iclaw/1.0.0
 
 # Current State
 
-{2-4 sentences: where we are, what just happened.}
+{2-4 sentences: where the project as a whole stands.}
 
-## Open Threads
+## Lines of work
 
-- [ ] {thing} -> next step: {what}
+One section per open line of work, added by the session that starts it and rewritten by
+sessions of that line only.
 
 ## Blocked
 

@@ -24,8 +24,8 @@ out="$D/_memory/_index.md"
   echo "View over \`sessions/\`. Session files are the source. Never add information here"
   echo "that is not in a session file. Rebuild with \`scripts/reindex.sh\`; do not hand-edit."
   echo
-  echo "| Session | Date | Scope | Focus | Artifacts | Sealed |"
-  echo "|---|---|---|---|---|---|"
+  echo "| Session | Date | Work | Scope | Focus | Artifacts | Sealed |"
+  echo "|---|---|---|---|---|---|---|"
 
   for s in "$D"/_memory/sessions/*.md; do
     [ -e "$s" ] || continue
@@ -33,6 +33,7 @@ out="$D/_memory/_index.md"
     date=$(fm "$s" date);   [ -n "$date" ]  || date="—"
     scope=$(fm "$s" scope); [ -n "$scope" ] || scope="—"
     st=$(fm "$s" status)
+    work=$(fm "$s" work);   [ -n "$work" ]  || work="—"
 
     # Artifacts: lines under ## Files Touched -> ### Produced naming an output/ path.
     arts=$(awk '/^### Produced/{p=1;next} /^### |^## /{p=0} p' "$s" \
@@ -47,7 +48,7 @@ out="$D/_memory/_index.md"
     [ -n "$focus" ] || focus="—"
 
     if [ "$st" = "sealed" ]; then sealed="yes"; else sealed="no"; fi
-    echo "| $b | $date | $scope | $focus | $arts | $sealed |"
+    echo "| $b | $date | $work | $scope | $focus | $arts | $sealed |"
   done
 } > "$out"
 

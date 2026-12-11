@@ -67,7 +67,8 @@ for s in "$D"/_memory/sessions/*.md; do
   case "$b" in
     *_session)          exp=1 ;;
     *_session_[0-9]*)   exp="${b##*_}" ;;
-    [0-9][0-9][0-9][0-9]_[0-9][0-9]_[0-9][0-9]_*) ;;   # dated, named for its work
+    [0-9][0-9][0-9][0-9]_[0-9][0-9]_[0-9][0-9]_*)       # dated, named for its work
+      [ -n "$(fm "$s" work)" ] || [ "$st" = "sealed" ] || note "$b: no work: field in frontmatter" ;;
     *)                  note "$b: session filename does not start with a yyyy_mm_dd date" ;;
   esac
   if [ -n "$exp" ] && [ "$n" != "$exp" ]; then
@@ -93,7 +94,7 @@ done
 # quoted back -- all indistinguishable from a placeholder by pattern, so the
 # region is excluded rather than the pattern narrowed.
 # Only the templates' own placeholders count. Any other braces are the project's text.
-PH='\{(project_name|nn|yyyy-mm-dd|yyyy_mm_dd|objective|thing|what|filename|path|slug|n|ext|One paragraph[^}]*|2-4 sentences[^}]*|Dated record[^}]*|Rules true here[^}]*|what it is|what changed and why)\}'
+PH='\{(work-name|project_name|nn|yyyy-mm-dd|yyyy_mm_dd|objective|thing|what|filename|path|slug|n|ext|One paragraph[^}]*|2-4 sentences[^}]*|Dated record[^}]*|Rules true here[^}]*|what it is|what changed and why)\}'
 scan() {
   case "$1" in
     "$D"/_memory/sessions/*) sed '/^## Work/,$d' "$1" ;;

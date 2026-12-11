@@ -29,7 +29,8 @@ branch), include only what that destination needs, and say in the block where it
 2. Read, in this order:
    - `LONGTERM.md`: what the project is, objectives, durable decisions, the [TBD] register,
      Do Not Repeat, constraints.
-   - `STATE.md`: where things stand, open threads, blocked. A `reference` project has none.
+   - `STATE.md`: where the project stands, and the section for each line of work the
+     handoff covers. A `reference` project has none.
    - This conversation's session file, `## Threads` and `## Work`: what this session added.
    - `_canon/` files only where the scope needs them: a vocabulary entry the new chat must
      use exactly, a finding the next task depends on.

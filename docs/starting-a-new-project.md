@@ -96,8 +96,8 @@ and the templates (in the plugin). Both are versioned in git.
 Things worth changing in a new project's `CLAUDE.md`, drawn from what previous
 projects actually needed:
 
-- **Language.** The default is English every session, with an in-session toggle that
-  resets. A project written in another language usually replaces this with a table:
+- **Language.** The default `## Reader` text says replies are in English unless the user
+  asks otherwise. A project written in another language usually replaces this with a table:
   prose in one language, memory in English, conversation following the user.
 - **Claim labels.** The default marks each claim **sourced**, **derived**, or **open**.
   Creative projects exempt narrative output — a labelled scene draft is noise.

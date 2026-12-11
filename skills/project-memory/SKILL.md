@@ -69,6 +69,31 @@ it created or the one the user told it to resume, and writes its log only there.
 A project's `CLAUDE.md` may set a different rule for resuming (a notebook project that
 keeps one running session, for instance). Follow it there.
 
+## Lines of work
+
+A project usually has more than one thing going on. A course has quick questions about
+lectures, an assignment, exam study and a final project; a research branch may have a
+prototype and a survey. Each of these is a line of work, and memory is kept per line so
+that two of them can run side by side and each can be picked up later on its own.
+
+- **A session file is named for its line of work:** `2026_12_14_final-exam.md`,
+  `2026_12_14_assignment-3.md`. Take the name from what the user's first message is
+  about: lowercase, hyphenated, four words at most, naming the work and not the day's
+  topic. Reuse the name an earlier session or `STATE.md` already gives that work, so its
+  files line up by name. If the message does not say what the work is, use `general`.
+- **`STATE.md` has one section per open line of work,** under `## Lines of work`. Each
+  says where that work stands, its open threads, and its latest session file.
+- **Continuing a line of work is a new file with the same name.** A conversation that
+  picks up exam study on a later day creates that day's `..._final-exam.md` and starts
+  from the line's section in `STATE.md`. Earlier files of the same name are there to
+  read when the detail is needed.
+- **There is no fixed list.** The project's `CLAUDE.md` may name its usual lines; a new
+  one is created whenever the work is new. A line that is finished has its section
+  removed from `STATE.md` when the user says it is done; its session files stay.
+
+Session files named `..._session.md` or `..._session_2.md` are the earlier form. They
+are read like any other and never renamed.
+
 ## ORIENT
 
 ```
@@ -83,19 +108,21 @@ keeps one running session, for instance). Follow it there.
            -> resume that file. Append under a new `### {yyyy-mm-dd}` subheading
               in ## Work.
      otherwise
-           -> create sessions/{yyyy_mm_dd}_session[_n].md from templates/session.md.
-              The first file of a date has n: 1 and no suffix; the next free number
-              after that is n: 2 as ..._session_2.md, and so on. A session that
-              crosses midnight keeps its file.
+           -> create sessions/{yyyy_mm_dd}_{work-name}.md from templates/session.md,
+              with `work:` set to the same name (see Lines of work). If that file
+              already exists it belongs to another conversation: add _2, _3, ...
+              A session that crosses midnight keeps its file.
+              If STATE.md has a section for this line of work, start from it.
    Other unsealed files in sessions/ are not resumed. Name them in the report.
 4. Report in a few lines, in this shape:
 
    PROJECT  {nn}_{name}
    SCOPE    {active scope, or "flat"}
-   MEMORY   STATE {date} · session {filename} ({new|resumed})
-   STATE    {2-3 sentences from STATE.md}
+   WORK     {line of work} · session {filename} ({new|resumed})
+   STATE    {2-3 sentences: the project's state, then this line's}
    STORES   {which of STATE, LONGTERM, vocab, corpus, findings this project keeps}
-   OPEN     {open threads, or "none"} · {other unsealed session files, if any}
+   OPEN     {this line's open threads, or "none"} · {other lines of work in
+            STATE.md} · {other unsealed session files, if any}
    FLAGS    {none, or one clause per flag}
 
 5. If the user's message already says what to work on, carry on with it. If it only
@@ -126,7 +153,7 @@ Append entries as work lands, so a session that ends abruptly still leaves a rec
 | Source file edited in place | session `## Files Touched → Modified` only |
 | File read from `input/` | session `## Files Touched → Consumed` only |
 | A decision **the user made** | `LONGTERM.md ## Durable Decisions`: date, decision, why, what it supersedes |
-| Your own suggestion or inference awaiting the user | `STATE.md ## Open Threads`, phrased as a question for the user (profile: reference: session `## Threads`) |
+| Your own suggestion or inference awaiting the user | This line's open threads in `STATE.md`, phrased as a question for the user (profile: reference: session `## Threads`) |
 | An approach tried and rejected | `LONGTERM.md ## Do Not Repeat`, one line with the reason |
 | A standing fact about the environment ("HuggingFace is unreachable") | `LONGTERM.md ## Constraints` |
 | A result this project produced (a measurement, a computed statistic) | `_canon/findings.md`, labelled **sourced**, **derived** or **open** |
@@ -155,14 +182,16 @@ a session feels finished.
    decisions and their rationale, any change of direction.
 2. Route the session's ## Threads:
      resolved           -> stay in the session file, with their one-line takeaway
-     open or parked     -> STATE.md ## Open Threads, with where each stopped
+     open or parked     -> this line's section in STATE.md, with where each stopped
                            (profile: reference has no STATE -- list them in ## Summary)
      rejected approach  -> LONGTERM.md ## Do Not Repeat
      settled term       -> _canon/vocab.md, if canon is enabled
 3. Update STATE.md. Read it again first: another conversation may have changed it.
-   Rewrite the current-state text and the threads this session worked on, drop the
-   ones that are done, and keep open threads this session did not touch. Keep it a
-   short handoff. Set `updated:` and set `last_session:` to this session's filename.
+   Rewrite this line of work's section under `## Lines of work` (where it stands,
+   open threads, `Latest:` this session's filename), adding the section if it is
+   not there yet. Leave other lines' sections as they are. Touch the project-wide
+   text above them only if this session changed the project as a whole. Keep each
+   section a short handoff. Set `updated:` and `last_session:`.
    Skip for profile: reference.
 4. Update LONGTERM.md objective checkboxes where status changed.
 5. Set `status: sealed` in the session frontmatter.

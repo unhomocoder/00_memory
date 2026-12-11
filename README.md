@@ -30,6 +30,11 @@ block and nothing is hash-checked in it. The session modes block (`>>L`, `>>ko`)
 removed in 1.17.0: asking in plain words does the same job, and `>>` at the start of a
 chat line is rendered as a quote.
 
+**Lines of work.** A session file is named for the work it belongs to
+(`2026_12_14_final-exam.md`), and `STATE.md` keeps one section per open line of work.
+There is no fixed list; a project may name its usual ones in `CLAUDE.md`. Files named
+`..._session.md` are the earlier form and are never renamed.
+
 **Concurrent conversations.** Several conversations can be open in one project. Each
 writes its log to its own session file only; reading any memory is allowed; shared files
 (`LONGTERM.md`, `STATE.md`, canon, the manifest) are edited a row at a time. See
@@ -50,7 +55,7 @@ editing the template run `bash scripts/reader_rules.sh sync`; before a release,
 │   ├── LONGTERM.md        curated big picture      ─┐ read every
 │   ├── STATE.md           handoff, rewritten       ─┘ session start (none for profile reference)
 │   ├── _index.md          generated view
-│   └── sessions/          append-only, sealed with 끝
+│   └── sessions/          one file per conversation, named for its work, sealed with 끝
 ├── _canon/                opt-in, on demand: vocab.md, corpus.md, findings.md
 ├── input/
 ├── output/
@@ -115,6 +120,22 @@ Layout and naming are a project's own business and are `NOTE`s: a missing `input
 `output/`, output file names that differ from the pattern (one line with a count, since
 existing files are never renamed), a view without its stamp, a session filename without
 a date. The session-start read budget stays a `WARN`.
+
+## Versions, run folders and clearing space
+
+A new version of an artifact is made by copying the previous file and editing the copy,
+not by writing it out again; within a session the current version is edited in place
+until the user has used it. Run folders (virtual environments, caches, copied
+workspaces) go in `work/`, not `output/`. See `iclaw:project-artifacts`.
+
+```bash
+bash scripts/debloat.sh <project_dir>            # report only
+bash scripts/debloat.sh <project_dir> --apply    # remove rebuildable folders
+```
+
+It scans `output/` and `work/` only, removes only what can be rebuilt (`.venv`,
+`__pycache__`, `node_modules` and similar), lists superseded versions without deleting
+them, and never touches `_memory/`, `_canon/` or `input/`.
 
 ## Rebuild a session index
 

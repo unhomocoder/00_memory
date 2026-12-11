@@ -2,7 +2,7 @@
 project: {project_name}
 scope: {project_name}
 date: {yyyy-mm-dd}
-n: 1
+work: {work-name}
 status: active
 protocol: iclaw/1.0.0
 ---

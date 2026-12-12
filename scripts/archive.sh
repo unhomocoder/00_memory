@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Archive, restore and list iclaw projects.
 #
-# Usage: archive.sh move    <project_dir> "<where the work went, one line>"
+# Usage: archive.sh complete <project_dir>     mark a project finished, in place
+#        archive.sh move    <project_dir> "<where the work went, one line>"
 #        archive.sh restore <archived_project_dir>
 #        archive.sh index   <parent_dir>      rebuild <parent_dir>/_archive/_index.md
 #        archive.sh list    <dir>             every archived project under <dir>
@@ -10,8 +11,13 @@
 # is deleted and nothing inside it is rewritten except three frontmatter lines in its
 # LONGTERM.md. The parent's branch row is marked `archived <date>`, and
 # _archive/_index.md is rebuilt so there is one place that says what is archived.
+#
+# Finished and archived are separate. `complete` records that the work is done and
+# leaves the folder where it is; it needs a `## Closing Record` in LONGTERM.md, which
+# the session writes with the user. `move` then records whether what it archives was
+# completed or set aside, and never refuses on that account.
 set -u
-cmd="${1:?usage: archive.sh move|restore|index|list <dir> [note]}"
+cmd="${1:?usage: archive.sh complete|move|restore|index|list <dir> [note]}"
 T="${2:?usage: archive.sh $cmd <dir>}"
 today=$(date +%Y-%m-%d)
 
@@ -53,6 +59,12 @@ set_row() {
     END { if (changed) print "row" > "/dev/stderr" }' "$lt" > "$lt.tmp" && mv "$lt.tmp" "$lt"
 }
 
+# "completed <date>" when the project was marked finished before archiving, else "set aside".
+closed_as() {
+  local c; c=$(fm "$1" completed)
+  if [ -n "$c" ]; then echo "completed $c"; else echo "set aside"; fi
+}
+
 build_index() {
   P="$1"; A="$P/_archive"; [ -d "$A" ] || return 0
   {
@@ -64,23 +76,41 @@ build_index() {
     echo "\`scripts/archive.sh index\`. An archived project is complete and readable where it"
     echo "is. Relative paths inside its files were written from its original location."
     echo
-    echo "| Project | Archived | Was at | What it was | Where the work went |"
-    echo "|---|---|---|---|---|"
+    echo "| Project | Archived | Closed as | Was at | What it was | Where the work went |"
+    echo "|---|---|---|---|---|---|"
     for d in "$A"/*/; do
       d="${d%/}"; [ -f "$d/CLAUDE.md" ] || continue
       lt="$d/_memory/LONGTERM.md"
       when=$(fm "$lt" archived);       [ -n "$when" ] || when="—"
       from=$(fm "$lt" archived_from);  [ -n "$from" ] || from="—"
       note=$(fm "$lt" archived_note);  [ -n "$note" ] || note="—"
+      as=$(closed_as "$lt")
       what=$(awk '/^## What This Project Is/{p=1;next} /^## /{p=0} p' "$lt" 2>/dev/null \
              | tr -d '\r' | grep -v '^[[:space:]]*$' | tr '\n' ' ' | sed 's/|/\//g' | cut -c1-160)
       [ -n "$what" ] || what="—"
-      echo "| $(basename "$d") | $when | \`$from\` | $what | $note |"
+      echo "| $(basename "$d") | $when | $as | \`$from\` | $what | $note |"
     done
   } > "$A/_index.md"
 }
 
 case "$cmd" in
+complete)
+  B=$(abs "$T") || { echo "no such folder: $T"; exit 1; }
+  [ -f "$B/CLAUDE.md" ] || { echo "not an iclaw project (no CLAUDE.md): $B"; exit 1; }
+  lt="$B/_memory/LONGTERM.md"
+  [ -f "$lt" ] || { echo "no _memory/LONGTERM.md in $B"; exit 1; }
+  if ! tr -d '\r' < "$lt" | grep -q '^## Closing Record$'; then
+    echo "not marked complete: LONGTERM.md has no '## Closing Record' section."
+    echo "Write it with the user first (iclaw:project-memory, CLOSE)."
+    exit 2
+  fi
+  P=$(dirname "$B"); name=$(basename "$B")
+  set_fm "$lt" "$(kv status complete completed "$today")"
+  r=$(set_row "$P/_memory/LONGTERM.md" "$name" "complete $today" "Completed $today; see its \`## Closing Record\`." 2>&1)
+  echo "complete: $name ($today)"
+  [ "$r" = "row" ] && echo "parent branch row marked 'complete $today'" \
+                   || echo "NOTE: no branch row for $name in the parent's LONGTERM.md; nothing marked there"
+  ;;
 move)
   B=$(abs "$T") || { echo "no such folder: $T"; exit 1; }
   note="${3:-}"; [ -n "$note" ] || { echo "say where the work went: archive.sh move <dir> \"<one line>\""; exit 1; }
@@ -100,10 +130,11 @@ move)
   fi
   mkdir -p "$P/_archive" && mv "$B" "$P/_archive/$name" || { echo "move failed"; exit 1; }
   lt="$P/_archive/$name/_memory/LONGTERM.md"
-  [ -f "$lt" ] && set_fm "$lt" "$(kv status archived archived "$today" archived_from "$(basename "$P")/$name" archived_note "$note")"
-  r=$(set_row "$P/_memory/LONGTERM.md" "$name" "archived $today" "Archived to \`_archive/$name\`: $note" 2>&1)
+  as="set aside"; [ -f "$lt" ] && as=$(closed_as "$lt")
+  [ -f "$lt" ] && set_fm "$lt" "$(kv status archived archived "$today" archived_as "$as" archived_from "$(basename "$P")/$name" archived_note "$note")"
+  r=$(set_row "$P/_memory/LONGTERM.md" "$name" "archived $today" "Archived to \`_archive/$name\` ($as): $note" 2>&1)
   build_index "$P"
-  echo "archived: $name -> $(basename "$P")/_archive/$name"
+  echo "archived: $name -> $(basename "$P")/_archive/$name ($as)"
   [ "$r" = "row" ] && echo "parent branch row marked 'archived $today'" \
                    || echo "NOTE: no branch row for $name in the parent's LONGTERM.md; nothing marked there"
   echo "index: $(basename "$P")/_archive/_index.md"
@@ -116,8 +147,9 @@ restore)
   [ -e "$P/$name" ] && { echo "$P/$name already exists"; exit 1; }
   mv "$B" "$P/$name" || { echo "move failed"; exit 1; }
   lt="$P/$name/_memory/LONGTERM.md"
-  [ -f "$lt" ] && set_fm "$lt" "$(kv status active archived "" archived_from "" archived_note "")"
-  set_row "$P/_memory/LONGTERM.md" "$name" "active" "Restored from \`_archive/\` $today." 2>/dev/null
+  st="active"; c=$(fm "$lt" completed); [ -n "$c" ] && st="complete $c"
+  [ -f "$lt" ] && set_fm "$lt" "$(kv status "${st%% *}" archived "" archived_as "" archived_from "" archived_note "")"
+  set_row "$P/_memory/LONGTERM.md" "$name" "$st" "Restored from \`_archive/\` $today." 2>/dev/null
   build_index "$P"
   echo "restored: $name -> $(basename "$P")/$name"
   ;;
@@ -135,11 +167,11 @@ list)
       lt="$d/_memory/LONGTERM.md"; n=$((n + 1))
       when=$(fm "$lt" archived); [ -n "$when" ] || when="before archive.sh"
       note=$(fm "$lt" archived_note); [ -n "$note" ] || note="(no note recorded)"
-      printf "%-18s %s\n      %s\n" "$when" "${d#$R/}" "$note"
+      printf "%-18s %-22s %s\n      %s\n" "$when" "$(closed_as "$lt")" "${d#$R/}" "$note"
     done
   done < <(find "$R" \( -name output -o -name input -o -name .git -o -name node_modules -o -name .venv -o -name work \) -prune \
              -o -type d -name _archive -print 2>/dev/null | sort)
   echo "$n archived project(s) under $R"
   ;;
-*) echo "usage: archive.sh move|restore|index|list <dir> [note]"; exit 1 ;;
+*) echo "usage: archive.sh complete|move|restore|index|list <dir> [note]"; exit 1 ;;
 esac

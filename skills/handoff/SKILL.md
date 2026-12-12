@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Write a self-contained block the user can paste into a new chat — another session, claude.ai, another model — so it can continue the work without this conversation or the project files. Built from STATE, LONGTERM and the session's threads in an iclaw project. Use when the user asks for a handoff, a context block, or something to paste into a new chat.
+description: Write a self-contained handoff so another session can continue the work without this conversation — a new chat, claude.ai, another model, a Claude Code or Cowork session, or a new branch or sibling project. Built from STATE, LONGTERM and the session's threads in an iclaw project. Use whenever the user asks for a handoff, to hand this off, for a brief or context block for another session or agent, to seed a new branch with context, or for something to paste into a new chat.
 ---
 
 # Handoff
@@ -119,8 +119,12 @@ These apply to everything this skill writes for the user to read.
 ## After writing
 
 Show the block in the conversation, ready to copy, and nothing else besides one line on its
-scope and size. Write it to a file only when asked; in a project, a file goes through
-`iclaw:project-artifacts`.
+scope and size.
+
+Also save it as a file when the reader will open files instead of receiving a paste: a
+handoff for a Claude Code or Cowork session, or one that seeds a new branch or sibling
+project. In a project the file goes through `iclaw:project-artifacts`; tell the user its
+path. For a plain paste into a chat, write a file only when asked.
 
 A handoff writes no memory beyond bringing `## Threads` up to date. It does not seal the
 session; sealing is the user's call through `iclaw:project-memory`.

@@ -13,12 +13,12 @@ off-tangent question costs zero memory tokens.
 | `iclaw:project-memory` | Session start, recording a decision, session end |
 | `iclaw:project-artifacts` | Before writing any file to `output/` |
 | `iclaw:digest` | A short faithful summary of any source: TL;DR, key points, action items, open questions |
-| `iclaw:paper-digest` | An in-depth study guide to one academic paper |
-| `iclaw:define` | One term explained idea-first; in a project, recorded in `_canon/vocab.md` |
-| `iclaw:walkthrough` | One concrete input carried through an algorithm or process, state shown after every step, verified by running it; saved to `output/` in a project |
 | `iclaw:handoff` | A self-contained block to paste into a new chat, built from LONGTERM, STATE and the session's threads |
 | `iclaw:recap` | Takeaway, threads, settled and open points for one thread or the session, read from the session file's `## Threads` |
-| `iclaw:rerender` | The previous reply again, same claims, in another form: `simpler`, `deeper`, `example`, `tldr` |
+
+Four skills were retired on 2026-12-12 for lack of use and sit in `retired/skills/`, where
+they are not loaded: `define`, `paper-digest`, `rerender`, `walkthrough`. Moving a folder
+back to `skills/` restores it.
 
 The reading skills work with no project folder. Inside an iclaw project they also log the
 source as Consumed and add a `_canon/corpus.md` row.
@@ -140,6 +140,7 @@ them, and never touches `_memory/`, `_canon/` or `input/`.
 ## Archiving a project
 
 ```bash
+bash scripts/archive.sh complete <project_dir>
 bash scripts/archive.sh move <project_dir> "<where the work went>"
 bash scripts/archive.sh restore <parent>/_archive/<project>
 bash scripts/archive.sh list <workspace_dir>
@@ -151,6 +152,30 @@ frontmatter, and rebuilds `_archive/_index.md`. It refuses while a session file 
 unsealed. Nothing is deleted. Sessions are told that a project missing from its usual
 place may be archived, and to look there before reporting it missing. Numbering counts
 archived branches, so a number is never reused.
+
+Finished and archived are separate. When the user says a project is done,
+`iclaw:project-memory` goes through the open threads and objectives with them and writes
+a `## Closing Record` in `LONGTERM.md`; `complete` then marks the project and its parent
+row `complete <date>` and leaves the folder in place. Archiving afterwards records the
+project as completed; archiving without it records it as set aside. The checker fails a
+project marked complete that has no closing record, and checks nothing about whether the
+record is right.
+
+## Changing and releasing the plugin
+
+`docs/changing-the-plugin.md` is the policy: additive changes versus format-changing
+ones, how a usage review proposes changes, and how skills are kept or retired.
+
+```bash
+bash scripts/release_check.sh          # gate: run before every release
+bash scripts/skill_usage.sh [days]     # how often each skill was invoked (default 56 days)
+```
+
+The gate passes only if the version changed and has a changelog row, the scripts and
+skills are well formed, and no live project fails that passed under the released
+version. To have Claude Code take releases by itself, set `"autoUpdate": true` on the
+`00_memory` entry under `extraKnownMarketplaces` in `~/.claude/settings.json`. Cowork
+keeps its own copy and is updated from its Plugins page.
 
 ## Rebuild a session index
 

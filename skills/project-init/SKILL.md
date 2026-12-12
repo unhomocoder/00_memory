@@ -171,13 +171,17 @@ rather than silently resolved.
 A branch that is finished, abandoned, or folded into another does **not** lose its row.
 The row is history, on the same argument as the manifest's never-delete rule.
 
-Three statuses, and the difference matters:
+Four statuses, and the difference matters:
 
 | Status | Means | Typical case |
 |---|---|---|
 | `active` | Live now. The directory must exist | Work in progress |
 | `dormant {yyyy-mm-dd}` | Inactive, expected to return | A course between terms |
-| `retired {yyyy-mm-dd}` | Over. Not coming back | An abandoned experiment |
+| `complete {yyyy-mm-dd}` | Finished, with a closing record. Stays in place | A course that ended and is kept for review |
+| `retired {yyyy-mm-dd}` | Over without being finished. Not coming back | An abandoned experiment |
+
+`complete` is set by the close step in `iclaw:project-memory`, which writes the closing
+record with the user; do not set it by hand.
 
 **Ask which one applies. Never infer it from inactivity** — a branch with no sessions
 this month may simply be a course that has not started.
@@ -211,6 +215,10 @@ path and the note in the project's own `LONGTERM.md` frontmatter, and rebuilds
 changed. Use the script instead of moving the folder by hand, so the row and the index
 never disagree with the folders.
 
+- **Finished or set aside.** If the project was closed first (`iclaw:project-memory`,
+  CLOSE), the archive records it as completed. Otherwise it records it as set aside,
+  and does not refuse. When the user says a project is done and should be archived,
+  offer the close step first; when they only want it out of the way, archive it.
 - **The note says where the work went:** a successor branch, an artifact, "merged into
   `07_cont_engineering`", or "explored briefly, nothing carried forward". It is what a
   later session reads to decide whether the archive is worth opening.
@@ -225,7 +233,7 @@ never disagree with the folders.
   archived branch by path, update that sentence, and tell the user that the Cowork
   project for the folder, if there is one, has to be removed in the app.
 
-`archived` is a fourth row status beside `active`, `dormant` and `retired`. It says
+`archived` is a fifth row status beside `active`, `dormant`, `complete` and `retired`. It says
 where the folder is, not whether the work will return, so it needs no judgment about
 the future.
 

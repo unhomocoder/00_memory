@@ -113,6 +113,14 @@ for f in "$D/CLAUDE.md" "$D/_memory/LONGTERM.md" "$D/_memory/STATE.md" \
   if [ "$(fm "$f" status)" = "sealed" ]; then note "$msg"; else fail "$msg"; fi
 done
 
+# --- a project marked complete has a closing record (1.20.0) ---------------
+# `complete` is a claim that the work is finished; the record is what a later reader
+# checks it against. Whether the record is right is the user's judgment, not checked.
+if [ "$(fm "$D/_memory/LONGTERM.md" status)" = "complete" ] || [ -n "$(fm "$D/_memory/LONGTERM.md" completed)" ]; then
+  tr -d '\r' < "$D/_memory/LONGTERM.md" | grep -q '^## Closing Record$' \
+    || fail "LONGTERM.md is marked complete but has no '## Closing Record' section"
+fi
+
 # --- retired status markers (1.9.0) ----------------------------------------
 # Decisions record only what the user decided, so no status marker is needed. Sealed
 # session logs and output/ artifacts keep old markers as history and are not scanned.
@@ -189,8 +197,8 @@ if [ -f "$D/_memory/LONGTERM.md" ]; then
       st=$4; gsub(/^ +| +$/, "", st)
       # active  = live this term          dormant = inactive, will return (a course
       # between terms)                    retired = over, not coming back
-      if (st !~ /^(active|dormant|retired|archived)/) {
-        printf "FAIL: LONGTERM.md branch row \047%s\047 has status \047%s\047; expected active, dormant <date>, retired <date> or archived <date>\n", br, st
+      if (st !~ /^(active|dormant|retired|archived|complete)/) {
+        printf "FAIL: LONGTERM.md branch row \047%s\047 has status \047%s\047; expected active, dormant <date>, complete <date>, retired <date> or archived <date>\n", br, st
         next
       }
       if (st == "active" && system("test -d \"" D "/" br "\"") != 0) {

@@ -1,6 +1,6 @@
 ---
 name: project-memory
-description: Read, update, and seal iclaw project memory — STATE, LONGTERM, canon, and the session log. Use at the start of substantive project work, when recording a decision or a rejected approach, and at session end when the user signals to seal.
+description: Read, update, and seal iclaw project memory — STATE, LONGTERM, canon, and the session log. Use at the start of substantive project work, when recording a decision or a rejected approach, at session end when the user signals to seal, and when the user says a project is finished.
 ---
 
 # Project Memory
@@ -102,7 +102,9 @@ have been archived. That is ordinary, not an error.
 - Look in the parent's `_archive/` folder, or read `_archive/_index.md` there, before
   saying something is missing. `archive.sh list <workspace_dir>` shows every archive.
 - An archived project's memory, canon and output are complete and may be read like any
-  other. Say in one line that it is archived and when.
+  other. Say in one line that it is archived, when, and whether it was completed or
+  set aside (`archived_as:` in its `LONGTERM.md`, or the `Closed as` column of the
+  index). A set-aside project's open threads were never resolved; read them that way.
 - Relative paths inside an archived project's files were written from its original
   location, given by `archived_from:` in its `LONGTERM.md`; resolve them from there.
 - Do not write to an archived project. If the user wants work to continue in it,
@@ -224,6 +226,56 @@ comes next.
 and a hand-appended index drifts from the files. The script rebuilds it, and it can be
 run any time the view is wanted, not only at seal.
 
+## CLOSE
+
+Use this when the user says the project itself is finished: the course ended, the paper
+went out, the experiment is done. Finished is a claim about the work, and it is separate
+from archiving, which only moves the folder out of the way. A finished project may stay
+where it is and keep being read.
+
+The point of closing is that a reader months later can tell what was achieved and what
+was left, without guessing from a `STATE.md` that still lists open work. So go through
+what is open with the user, once, in a single message, and record their answers:
+
+- **Open threads** (every line's section in `STATE.md`): each one is either closed, or
+  kept with the words "left open at close" and one line on why. Whether a thread is
+  really done is the user's call; propose a reading where the files make it clear, and
+  ask about the rest.
+- **Objectives** in `LONGTERM.md`: tick the ones met; mark the others "not done at
+  close" instead of leaving a bare unticked box.
+- **`[TBD]` rows:** leave them, with "undecided at close" in the `Waits on` cell.
+
+Then add this section to `LONGTERM.md`, after `## Objectives`:
+
+```markdown
+## Closing Record
+
+- **Closed:** {yyyy-mm-dd}, stated by the user.
+- **Outcome:** {the result in the user's terms: a grade, a submission, a finding, "stopped; reason"}
+- **Final deliverables:** {paths under output/, or what was submitted and where}
+- **Left open at close:** {threads and objectives not finished, or "nothing"}
+- **Worth reusing:** {what a later project might come back for, or "nothing noted"}
+```
+
+Use the user's words for the outcome and do not fill a line from inference; "not
+stated" is a valid entry. Rewrite `STATE.md`'s opening text as one paragraph saying the
+project is closed and pointing at the record. Then mark it:
+
+```bash
+bash <plugin_dir>/scripts/archive.sh complete <project_dir>
+```
+
+That sets `status: complete` and `completed:` in the frontmatter and marks the parent's
+branch row. It refuses only when the record is missing. Sealing this session is still
+the user's separate signal.
+
+A closed project is not locked. If work resumes, start a session as usual, add a dated
+line under the record saying it was reopened, and set `status: active`.
+
+Afterwards, ask whether the project should also be archived, and do nothing if the
+answer is no. Archiving without closing is fine too: the archive then records the
+project as set aside (`iclaw:project-init`, archive mode).
+
 ## Invariants
 
 - **Never seal on your own initiative.** Only on the user's explicit signal.
@@ -258,6 +310,7 @@ run any time the view is wanted, not only at seal.
 | Identity guard mismatch | **Stop. Write nothing.** Report both values |
 | `inherits:` target missing | Report it, continue without inheritance |
 | Canon conflict, parent vs branch | The branch wins. **Flag the conflict. Never resolve it silently** |
+| `status: complete` in `LONGTERM.md` | The project is finished. Read `## Closing Record` at orientation and say so in the report. Work may continue only as a reopening (see *CLOSE*) |
 | A branch row or a path names a folder that is not there | Check the parent's `_archive/` first (see *Archived projects*) |
 | A view disagrees with the filesystem | Report under FLAGS. Never recreate a missing file, never delete a row for one |
 

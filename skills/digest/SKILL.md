@@ -1,6 +1,6 @@
 ---
 name: digest
-description: Condense outside material — a paper, lecture slides, a transcript, an article — into a short faithful summary: a one-line TL;DR, 3–7 key points, action items if the source has any, open questions. Use when asked to digest, summarize or give the gist of a source. For an in-depth breakdown of one paper, use paper-digest.
+description: Condense outside material — a paper, lecture slides, a transcript, an article — into a short faithful summary: a one-line TL;DR, 3–7 key points, action items if the source has any, open questions. Use when asked to digest, summarize or give the gist of a source.
 ---
 
 # Digest
@@ -15,7 +15,7 @@ Accepted: a local file (PDF, slides, Markdown, text, a transcript), a URL, or pa
 
 - **PDF.** Read the whole file first, with no page range. If that fails, or the file is too
   long to read whole, run this plugin's extractor with absolute paths:
-  `python <plugin_dir>/skills/paper-digest/scripts/pdf_extract.py <file.pdf> --outdir <dir>`.
+  `python <plugin_dir>/skills/digest/scripts/pdf_extract.py <file.pdf> --outdir <dir>`.
   It writes the text, or one image per page for a scan, and prints where.
 - **A link to a landing page** (an arXiv abstract page, a publisher page) carries no body
   text. Find the full text (for arXiv, the `/pdf/` URL) or ask for a copy.

@@ -93,7 +93,8 @@ days=int(sys.argv[1]); W=sys.argv[2]; projs=[l.strip() for l in open(sys.argv[3]
 now=datetime.datetime.now(datetime.timezone.utc); since=now-datetime.timedelta(days=days)
 MAXP=500      # characters kept of one prompt
 SKIP=('<command-','<local-command','<task-notification','<side-sessions-event','<ci-monitor-event',
-      'This session is being continued','[Request interrupted','Caveat:')
+      'This session is being continued','[Request interrupted','Caveat:',
+      '<scheduled-task','[SCHEDULED TASK')   # a scheduler's stored prompt, not something typed
 
 # ---- session files the projects wrote
 print('## Session files dated in the window\n')
@@ -114,7 +115,14 @@ print()
 # ---- what the user typed in Claude Code
 T=os.path.expanduser('~/.claude/projects')
 home={}; by=collections.defaultdict(list); sess=collections.defaultdict(set); surf=collections.Counter()
-for f in glob.glob(os.path.join(T,'*','*.jsonl')):
+# A resumed or forked session copies earlier records into a new transcript under a new
+# session id. Each record keeps its uuid, so a message is counted once, under the
+# transcript that had it first (oldest file first).
+seen=set()
+def mtime(f):
+    try: return os.path.getmtime(f)
+    except OSError: return 0
+for f in sorted(glob.glob(os.path.join(T,'*','*.jsonl')), key=mtime):
     try:
         if datetime.datetime.fromtimestamp(os.path.getmtime(f),datetime.timezone.utc) < since: continue
     except OSError: continue
@@ -133,6 +141,10 @@ for f in glob.glob(os.path.join(T,'*','*.jsonl')):
         try: ts=datetime.datetime.fromisoformat(r.get('timestamp','').replace('Z','+00:00'))
         except Exception: continue
         if ts < since: continue
+        u=r.get('uuid')
+        if u:
+            if u in seen: continue
+            seen.add(u)
         cwd=(r.get('cwd') or '?').replace('\\','/')
         cwd=home.setdefault(r.get('sessionId',''),cwd)   # a session counts under the folder it started in
         by[cwd].append((ts,r.get('sessionId',''),c)); sess[cwd].add(r.get('sessionId','')); surf[r.get('entrypoint','?')]+=1

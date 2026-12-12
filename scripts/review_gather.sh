@@ -8,7 +8,8 @@
 #                 that holds this plugin's folder
 #
 # Writes <out_dir>/inputs.md and prints its path. The file holds what the user typed
-# in Claude Code sessions on this machine, the session files projects wrote, skill use,
+# in Claude Code sessions on this machine, the session files projects wrote (and any left
+# unsealed for over a week), skill use,
 # the checker's findings and the plugin's own state. It contains the user's own words,
 # so it is written outside the plugin repository and is never committed.
 #
@@ -110,6 +111,20 @@ for d in projs:
         g=lambda k:(re.search(r'^%s:\s*(.+)$'%k,head,re.M) or [None,''])[1].strip()
         print(f"| {os.path.relpath(d,W).replace(os.sep,'/')} | {os.path.basename(f)} | {g('work') or '—'} | {g('status')} |"); rows+=1
 if not rows: print('| — | none | | |')
+print()
+
+# ---- unsealed session files nobody has written to for more than a week, whatever their date
+print('## Sessions unsealed for more than a week\n')
+stale=[]
+for d in projs:
+    for f in sorted(glob.glob(os.path.join(d,'_memory','sessions','*.md'))):
+        try:
+            if not re.search(r'^status:\s*active\s*$',open(f,encoding='utf-8',errors='replace').read(600),re.M): continue
+            w=datetime.datetime.fromtimestamp(os.path.getmtime(f),datetime.timezone.utc)
+        except OSError: continue
+        if (now-w).days > 7:
+            stale.append(f"- {os.path.relpath(d,W).replace(os.sep,'/')}: {os.path.basename(f)}, last written {w.astimezone().strftime('%Y-%m-%d')}")
+print('\n'.join(stale) if stale else 'None.')
 print()
 
 # ---- what the user typed in Claude Code

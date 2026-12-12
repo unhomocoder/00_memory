@@ -169,6 +169,7 @@ ones, how a usage review proposes changes, and how skills are kept or retired.
 ```bash
 bash scripts/release_check.sh          # gate: run before every release
 bash scripts/skill_usage.sh [days]     # how often each skill was invoked (default 56 days)
+bash scripts/review_gather.sh [days]   # collect a week's inputs for the usage review (default 7 days)
 ```
 
 The gate passes only if the version changed and has a changelog row, the scripts and
@@ -176,6 +177,11 @@ skills are well formed, and no live project fails that passed under the released
 version. To have Claude Code take releases by itself, set `"autoUpdate": true` on the
 `00_memory` entry under `extraKnownMarketplaces` in `~/.claude/settings.json`. Cowork
 keeps its own copy and is updated from its Plugins page.
+
+`docs/weekly-review.md` is the brief for the weekly usage review: a scheduled session
+reads the week, writes a report to `_reviews/<date>/` in the workspace (outside this
+repository, because it holds the user's own words), and prepares each plugin proposal as
+one commit on a `review/<date>` branch. Nothing is released until the user answers.
 
 ## Rebuild a session index
 

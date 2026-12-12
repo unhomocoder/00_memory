@@ -37,7 +37,7 @@ If it is unclear which kind a change is, treat it as format-changing.
 ## Proposing changes from a usage review
 
 A review that reads the user's sessions and proposes improvements works under these
-terms:
+terms. `docs/weekly-review.md` is the working brief for that session.
 
 - **Propose, do not apply.** Each proposal says what was observed (with counts or
   examples), what would change, and which kind of change it is. Nothing is released

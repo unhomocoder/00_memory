@@ -189,12 +189,16 @@ if [ -f "$D/_memory/LONGTERM.md" ]; then
       st=$4; gsub(/^ +| +$/, "", st)
       # active  = live this term          dormant = inactive, will return (a course
       # between terms)                    retired = over, not coming back
-      if (st !~ /^(active|dormant|retired)/) {
-        printf "FAIL: LONGTERM.md branch row \047%s\047 has status \047%s\047; expected active, dormant <date> or retired <date>\n", br, st
+      if (st !~ /^(active|dormant|retired|archived)/) {
+        printf "FAIL: LONGTERM.md branch row \047%s\047 has status \047%s\047; expected active, dormant <date>, retired <date> or archived <date>\n", br, st
         next
       }
-      if (st == "active" && system("test -d \"" D "/" br "\"") != 0)
-        printf "FAIL: LONGTERM.md branch row \047%s\047 is marked active but the directory does not exist\n", br
+      if (st == "active" && system("test -d \"" D "/" br "\"") != 0) {
+        if (system("test -d \"" D "/_archive/" br "\"") == 0)
+          printf "FAIL: LONGTERM.md branch row \047%s\047 is marked active but the folder is in _archive/ (mark the row archived, or restore it with archive.sh)\n", br
+        else
+          printf "FAIL: LONGTERM.md branch row \047%s\047 is marked active but the directory does not exist\n", br
+      }
     }' "$D/_memory/LONGTERM.md")
   if [ -n "$brout" ]; then
     echo "$brout"

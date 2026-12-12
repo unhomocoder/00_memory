@@ -21,8 +21,10 @@ Ask which mode applies if it is not obvious from the request.
 ## Numbering
 
 List sibling directories. **Exclude any whose name begins with `_` or `00_`** —
-those are infrastructure, not projects. Take the highest two-digit prefix among
-what remains, add 1, zero-pad to two digits. If none remain, use `01`.
+those are infrastructure, not projects. Add the folders inside the parent's `_archive/`
+and the rows of the parent's branch table, so a number that was ever used is not given
+out again after its branch is archived or removed. Take the highest two-digit prefix
+among all of these, add 1, zero-pad to two digits. If there are none, use `01`.
 
 In `branch` mode the scan is over the *parent project's* children, so a branch in a
 project that has none is `01` regardless of the parent's own number.
@@ -191,6 +193,41 @@ this month may simply be a course that has not started.
 
 If the directory is already gone when you find the row, say so and date the retirement
 to the day you audited it, not to a date you inferred.
+
+## Archive mode
+
+Archiving takes a project out of the way without losing it. Use it when the user says a
+project or branch should stop showing up: explored and set aside, finished, or merged
+into another.
+
+```bash
+bash <plugin_dir>/scripts/archive.sh move <project_dir> "<where the work went, one line>"
+```
+
+The script moves the folder, whole, into its parent's `_archive/`, marks the parent's
+branch row `archived {yyyy-mm-dd}`, records `status: archived`, the date, the original
+path and the note in the project's own `LONGTERM.md` frontmatter, and rebuilds
+`_archive/_index.md`. Nothing is deleted and no file inside the project is otherwise
+changed. Use the script instead of moving the folder by hand, so the row and the index
+never disagree with the folders.
+
+- **The note says where the work went:** a successor branch, an artifact, "merged into
+  `07_cont_engineering`", or "explored briefly, nothing carried forward". It is what a
+  later session reads to decide whether the archive is worth opening.
+- **It refuses while a session file is unsealed,** because another conversation may be
+  using it. Tell the user which files are open and let them decide; sealing is theirs.
+- **Confirm before archiving,** naming the folder. It is reversible, but it changes what
+  every other session sees.
+- **To bring one back:** `archive.sh restore <parent>/_archive/<project>`.
+- **To see everything archived:** `archive.sh list <workspace_dir>`, or read the
+  parent's `_archive/_index.md`.
+- **Afterwards,** if the parent's `CLAUDE.md` or `LONGTERM.md` text points at the
+  archived branch by path, update that sentence, and tell the user that the Cowork
+  project for the folder, if there is one, has to be removed in the app.
+
+`archived` is a fourth row status beside `active`, `dormant` and `retired`. It says
+where the folder is, not whether the work will return, so it needs no judgment about
+the future.
 
 ## Migrate mode
 

@@ -14,7 +14,9 @@ memory skill reads it from disk.
 This folder is an iclaw project (plugin `iclaw@00_memory`).
 
 Memory in other projects and branches may be read when it helps. Write only inside this
-folder unless the user directs otherwise.
+folder unless the user directs otherwise. A project that is not where you expect it may
+have been archived: look in the nearest `_archive/` folder and its `_index.md` before
+reporting it missing.
 
 If the `iclaw:project-memory` skill is unavailable, say so and stop before project work:
 the memory files have a format that is easy to get plausibly wrong.

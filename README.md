@@ -137,6 +137,21 @@ It scans `output/` and `work/` only, removes only what can be rebuilt (`.venv`,
 `__pycache__`, `node_modules` and similar), lists superseded versions without deleting
 them, and never touches `_memory/`, `_canon/` or `input/`.
 
+## Archiving a project
+
+```bash
+bash scripts/archive.sh move <project_dir> "<where the work went>"
+bash scripts/archive.sh restore <parent>/_archive/<project>
+bash scripts/archive.sh list <workspace_dir>
+```
+
+`move` puts the folder, whole, in its parent's `_archive/`, marks the parent's branch row
+`archived <date>`, records the date, original path and note in the project's `LONGTERM.md`
+frontmatter, and rebuilds `_archive/_index.md`. It refuses while a session file is
+unsealed. Nothing is deleted. Sessions are told that a project missing from its usual
+place may be archived, and to look there before reporting it missing. Numbering counts
+archived branches, so a number is never reused.
+
 ## Rebuild a session index
 
 ```bash

@@ -94,6 +94,21 @@ that two of them can run side by side and each can be picked up later on its own
 Session files named `..._session.md` or `..._session_2.md` are the earlier form. They
 are read like any other and never renamed.
 
+## Archived projects
+
+A project or branch that is not where a path, a branch row or the user says it is may
+have been archived. That is ordinary, not an error.
+
+- Look in the parent's `_archive/` folder, or read `_archive/_index.md` there, before
+  saying something is missing. `archive.sh list <workspace_dir>` shows every archive.
+- An archived project's memory, canon and output are complete and may be read like any
+  other. Say in one line that it is archived and when.
+- Relative paths inside an archived project's files were written from its original
+  location, given by `archived_from:` in its `LONGTERM.md`; resolve them from there.
+- Do not write to an archived project. If the user wants work to continue in it,
+  restore it first (`iclaw:project-init`, archive mode).
+- If it is in no `_archive/` either, then say it is missing, with where you looked.
+
 ## ORIENT
 
 ```
@@ -243,6 +258,7 @@ run any time the view is wanted, not only at seal.
 | Identity guard mismatch | **Stop. Write nothing.** Report both values |
 | `inherits:` target missing | Report it, continue without inheritance |
 | Canon conflict, parent vs branch | The branch wins. **Flag the conflict. Never resolve it silently** |
+| A branch row or a path names a folder that is not there | Check the parent's `_archive/` first (see *Archived projects*) |
 | A view disagrees with the filesystem | Report under FLAGS. Never recreate a missing file, never delete a row for one |
 
 ## Validation

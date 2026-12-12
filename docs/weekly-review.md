@@ -35,8 +35,22 @@ friction is better than adding one.
 4. **Prepare the plugin proposals** as commits (see below), then leave the repository
    on `main`.
 5. **Stop.** Do not merge, bump the version, push, install, or edit any project's
-   files. End with one short message naming the report's path and how many proposals
-   it holds.
+   files. End with the closing message described below.
+
+### The closing message
+
+The user does not read the report every week. What they read is your last message, so
+it carries only what you recommend:
+
+- one line per proposal, numbered as in the report: what you would change, in plain
+  words, with at most a clause of why;
+- after those, anything only they can do, one line each, if there is any;
+- the line that says how to answer, and the report's path.
+
+Leave out the week's summary, the evidence, the checker findings and the skill counts.
+Those stay in the report. When the user asks why a proposal was made, or asks for the
+details, answer from the report then. If there is nothing to propose, say that in one
+sentence.
 
 ### What to look for
 
@@ -104,6 +118,10 @@ Mention it at the top of the report and cut the new branch from `main`.
 
 The answer may come in any session, days later. Find the newest report in `_reviews/`
 and its branch.
+
+The user may ask first what is being suggested, or why. Give the recommendations in the
+short form of the closing message, and the reasoning behind one only when they ask for
+it.
 
 - **"None":** delete the branch (`git branch -D review/<date>`) and add a line at the
   end of the report saying so.

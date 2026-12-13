@@ -133,7 +133,8 @@ it.
   Add a line to the report: which numbers were approved, which were not, and the
   version released.
 - **Pushing.** Approval of proposals is approval to release them, so push `main`
-  with its tag (`git push origin main --follow-tags`) once the gate passes, unless the user said to hold. Never push with the gate
+  with its tag (`git push origin main --follow-tags`) once the gate passes, then create the GitHub Release for the tag as
+  `docs/changing-the-plugin.md` describes, unless the user said to hold. Never push with the gate
   failing.
 
 After a push, Claude Code picks the release up by itself at its next launch when

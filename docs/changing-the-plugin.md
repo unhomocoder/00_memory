@@ -91,7 +91,14 @@ Then: commit, tag the commit `v<version>`, and push `main` with its tag:
 ```bash
 git tag -a v1.22.0 -m "iclaw 1.22.0 — <summary>"
 git push origin main --follow-tags
+gh release create v1.22.0 --verify-tag --title "iclaw 1.22.0 — <summary>" --notes-file <notes.md>
 ```
+
+The GitHub Release carries the notes: what changed and what existing projects need to
+do, taken from the new changelog row, then the commits since the previous tag. Write the
+notes to a temporary file outside the repository. `gh` is the GitHub CLI; on this machine
+it is at `C:\Program Files\GitHub CLI\gh.exe` if the shell does not find it by name. If
+it is missing or not signed in, push anyway and tell the user the Release was not created.
 
 Every version has a tag, so `git checkout v1.19.0` or GitHub's Tags page gives the plugin
 as it was at that release. Installs take a release only when `version` in

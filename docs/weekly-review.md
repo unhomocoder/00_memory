@@ -128,11 +128,12 @@ it.
 - **Some or all:** on `main`, `git cherry-pick` the approved commits in order. Apply
   any approved "described only" items; for a project file, follow that project's own
   rules. Then bump `version` in `.claude-plugin/plugin.json`, add the changelog row,
-  and run `bash scripts/release_check.sh` until it passes. Delete the review branch.
+  and run `bash scripts/release_check.sh` until it passes. Commit, and tag the commit
+  `v<version>`. Delete the review branch.
   Add a line to the report: which numbers were approved, which were not, and the
   version released.
-- **Pushing.** Approval of proposals is approval to release them, so push to `main`
-  once the gate passes, unless the user said to hold. Never push with the gate
+- **Pushing.** Approval of proposals is approval to release them, so push `main`
+  with its tag (`git push origin main --follow-tags`) once the gate passes, unless the user said to hold. Never push with the gate
   failing.
 
 After a push, Claude Code picks the release up by itself at its next launch when

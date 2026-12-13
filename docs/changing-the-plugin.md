@@ -86,7 +86,15 @@ changed and has a changelog row, that scripts and skills are well formed, that t
 shared reader rules are in sync, and that no live project fails which passed under the
 version already released. A project that failed before is reported but does not block.
 
-Then: commit, push to `main`. Installs take a release only when `version` in
+Then: commit, tag the commit `v<version>`, and push `main` with its tag:
+
+```bash
+git tag -a v1.22.0 -m "iclaw 1.22.0 — <summary>"
+git push origin main --follow-tags
+```
+
+Every version has a tag, so `git checkout v1.19.0` or GitHub's Tags page gives the plugin
+as it was at that release. Installs take a release only when `version` in
 `.claude-plugin/plugin.json` changes, so a push without a bump reaches nobody. With
 auto-update on, Claude Code picks the release up by itself at the next launch. Cowork
 keeps its own copy and is updated from its Plugins page.

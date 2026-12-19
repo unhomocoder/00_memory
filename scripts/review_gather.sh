@@ -26,6 +26,7 @@ out="${2:-$W/_reviews/$today}"
 mkdir -p "$out" || exit 1
 F="$out/inputs.md"
 export PYTHONUTF8=1
+export REVIEW_OUT="$out"
 
 projects() {
   find "$W" -maxdepth 4 \( -name _archive -o -name output -o -name input -o -name work -o -name .git \
@@ -152,6 +153,19 @@ home={}; by=collections.defaultdict(list); sess=collections.defaultdict(set); su
 # session id. Each record keeps its uuid, so a message is counted once, under the
 # transcript that had it first (oldest file first).
 seen=set()
+# A fork can also write the message again under a new uuid a moment later, so the same
+# text within a few seconds is one message too.
+near={}
+# The previous review already showed everything typed before its inputs were written.
+# When that is inside the window (this run is late, or a review was run by hand), start
+# the typed messages there instead, so nothing is shown twice.
+msg_since=since; prev=None
+me=os.path.normcase(os.path.abspath(os.environ.get('REVIEW_OUT','')))
+for q in glob.glob(os.path.join(W,'_reviews','*','inputs.md')):
+    if os.path.normcase(os.path.abspath(os.path.dirname(q)))==me: continue
+    try: w=datetime.datetime.fromtimestamp(os.path.getmtime(q),datetime.timezone.utc)
+    except OSError: continue
+    if w>msg_since: msg_since=prev=w
 def mtime(f):
     try: return os.path.getmtime(f)
     except OSError: return 0
@@ -173,11 +187,14 @@ for f in sorted(glob.glob(os.path.join(T,'*','*.jsonl')), key=mtime):
         if not c or c.startswith(SKIP): continue
         try: ts=datetime.datetime.fromisoformat(r.get('timestamp','').replace('Z','+00:00'))
         except Exception: continue
-        if ts < since: continue
+        if ts < msg_since: continue
         u=r.get('uuid')
         if u:
             if u in seen: continue
             seen.add(u)
+        k=' '.join(c.split())
+        if k in near and abs((ts-near[k]).total_seconds()) < 10: continue
+        near[k]=ts
         cwd=(r.get('cwd') or '?').replace('\\','/')
         cwd=home.setdefault(r.get('sessionId',''),cwd)   # a session counts under the folder it started in
         by[cwd].append((ts,r.get('sessionId',''),c)); sess[cwd].add(r.get('sessionId','')); surf[r.get('entrypoint','?')]+=1
@@ -186,6 +203,8 @@ print('## What the user typed in Claude Code\n')
 print(f"{total} message(s) in {sum(len(s) for s in sess.values())} session(s) across {len(by)} folder(s). "
       f"By surface: {', '.join(f'{k} {v}' for k,v in surf.most_common()) or 'none'}. "
       f"Each message is cut at {MAXP} characters; the transcripts under `~/.claude/projects` hold the rest.\n")
+if prev:
+    print(f"Starts at {prev.astimezone().strftime('%a %m-%d %H:%M')}, when the previous review's inputs were written; earlier messages were shown there.\n")
 for cwd in sorted(by, key=lambda k:-len(by[k])):
     print(f"### {cwd} — {len(by[cwd])} message(s), {len(sess[cwd])} session(s)\n")
     last=None

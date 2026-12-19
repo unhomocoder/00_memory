@@ -99,9 +99,18 @@ SKIP=('<command-','<local-command','<task-notification','<side-sessions-event','
 
 # ---- session files the projects wrote
 print('## Session files dated in the window\n')
+print('Includes projects now in an `_archive/` folder; their path shows it.\n')
 print('| Project | File | Work | Status |'); print('|---|---|---|---|')
 rows=0
-for d in projs:
+# A project archived during the week still did its work in the week. Its folder is now
+# under a live project's (or the workspace's) _archive/, so look there as well.
+arch=[]
+for d in [W]+projs:
+    for c in sorted(glob.glob(os.path.join(d,'_archive','*','CLAUDE.md'))):
+        try:
+            if re.search(r'^protocol:',open(c,encoding='utf-8',errors='replace').read(1500),re.M): arch.append(os.path.dirname(c))
+        except OSError: pass
+for d in projs+arch:
     for f in sorted(glob.glob(os.path.join(d,'_memory','sessions','*.md'))):
         m=re.match(r'(\d{4})_(\d{2})_(\d{2})_',os.path.basename(f))
         if not m: continue

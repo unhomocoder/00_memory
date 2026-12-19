@@ -39,6 +39,27 @@ set_fm() {
            if (k in want) { seen[k] = 1; if (val[k] != "") print k ": " val[k] cr; next } }
     { print $0 cr }' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
 }
+# Move a project folder. Windows refuses while another program has the folder open (a
+# Cowork project connected to it, an Explorer window showing it, a terminal or editor
+# inside it). Such a hold often clears within seconds, so try for a short while before
+# giving up, then say what to do. A refused move changes nothing: the folder is renamed
+# in one step or not at all.
+move_dir() {
+  local i err=""
+  for i in 1 2 3 4 5 6; do
+    err=$(mv "$1" "$2" 2>&1) && return 0
+    [ -e "$1" ] && [ ! -e "$2" ] || break
+    [ "$i" -lt 6 ] && sleep 2
+  done
+  echo "$err"
+  echo "move failed: $(basename "$1") was not moved and nothing was changed."
+  echo "If the message above says 'Permission denied' or 'busy', another program has the"
+  echo "folder open. Ask the user to close what is using it (a Cowork project connected to"
+  echo "it, an Explorer window showing it, a terminal or editor inside it), then run this"
+  echo "command again. Do not copy the folder instead."
+  return 1
+}
+
 kv() { local out="" sep=""; while [ $# -gt 0 ]; do out="$out$sep$1"$'\034'"$2"; sep=$'\034'; shift 2; done; printf '%s' "$out"; }
 
 # Set the Status cell of a branch row in the parent's LONGTERM.md and add a note to
@@ -128,7 +149,7 @@ move)
     echo "another conversation may be using them. Ask the user to seal them first."
     exit 2
   fi
-  mkdir -p "$P/_archive" && mv "$B" "$P/_archive/$name" || { echo "move failed"; exit 1; }
+  mkdir -p "$P/_archive" && move_dir "$B" "$P/_archive/$name" || exit 1
   lt="$P/_archive/$name/_memory/LONGTERM.md"
   as="set aside"; [ -f "$lt" ] && as=$(closed_as "$lt")
   [ -f "$lt" ] && set_fm "$lt" "$(kv status archived archived "$today" archived_as "$as" archived_from "$(basename "$P")/$name" archived_note "$note")"
@@ -145,7 +166,7 @@ restore)
   case "$A" in */_archive) ;; *) echo "not inside an _archive/ folder: $B"; exit 1 ;; esac
   P=$(dirname "$A")
   [ -e "$P/$name" ] && { echo "$P/$name already exists"; exit 1; }
-  mv "$B" "$P/$name" || { echo "move failed"; exit 1; }
+  move_dir "$B" "$P/$name" || exit 1
   lt="$P/$name/_memory/LONGTERM.md"
   st="active"; c=$(fm "$lt" completed); [ -n "$c" ] && st="complete $c"
   [ -f "$lt" ] && set_fm "$lt" "$(kv status "${st%% *}" archived "" archived_as "" archived_from "" archived_note "")"

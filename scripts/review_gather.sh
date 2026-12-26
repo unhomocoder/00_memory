@@ -97,6 +97,15 @@ SKIP=('<command-','<local-command','<task-notification','<side-sessions-event','
       'This session is being continued','[Request interrupted','Caveat:',
       '<scheduled-task','[SCHEDULED TASK')   # a scheduler's stored prompt, not something typed
 
+def typed_only(c):
+    """What the user wrote, without what the app wraps around it. The wrapping is longer
+    than MAXP, so left in place it hides the message."""
+    m=re.search(r'=== BEGIN ARTIFACT COMMENT (\w+) ===\n(.*?)\n=== END ARTIFACT COMMENT \1 ===',c,re.S)
+    if m and c.lstrip().startswith('[Artifact comment sent to Claude]'):
+        return '(artifact comment) '+re.sub(r'^> ?','',m.group(2),flags=re.M).strip()
+    c=re.sub(r'<(system-reminder|artifact-view-context)\b[^>]*>.*?</\1>','',c,flags=re.S)
+    return re.sub(r'<artifact-content-authored-by-others\s*/>','',c).strip()
+
 # ---- session files the projects wrote
 print('## Session files dated in the window\n')
 print('Includes projects now in an `_archive/` folder; their path shows it.\n')
@@ -160,7 +169,7 @@ for f in sorted(glob.glob(os.path.join(T,'*','*.jsonl')), key=mtime):
             if any(b.get('type')=='tool_result' for b in c if isinstance(b,dict)): continue
             c=' '.join(b.get('text','') for b in c if isinstance(b,dict) and b.get('type')=='text')
         if not isinstance(c,str): continue
-        c=re.sub(r'<system-reminder>.*?</system-reminder>','',c,flags=re.S).strip()
+        c=typed_only(c)
         if not c or c.startswith(SKIP): continue
         try: ts=datetime.datetime.fromisoformat(r.get('timestamp','').replace('Z','+00:00'))
         except Exception: continue

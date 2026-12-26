@@ -107,8 +107,12 @@ have been archived. That is ordinary, not an error.
   index). A set-aside project's open threads were never resolved; read them that way.
 - Relative paths inside an archived project's files were written from its original
   location, given by `archived_from:` in its `LONGTERM.md`; resolve them from there.
-- Do not write to an archived project. If the user wants work to continue in it,
-  restore it first (`iclaw:project-init`, archive mode).
+- Do not write to an archived project on your own account. Two cases, by what the user
+  asks for:
+  - **One piece of work there** (a late submission, a correction, an export): do it in
+    place, without restoring. Output, manifest rows and the session file go where they
+    would in a live project, and the project stays archived.
+  - **Work resuming there:** restore it first (`iclaw:project-init`, archive mode).
 - If it is in no `_archive/` either, then say it is missing, with where you looked.
 
 ## ORIENT
